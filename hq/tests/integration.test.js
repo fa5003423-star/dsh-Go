@@ -118,7 +118,7 @@ async function api(method, pathname, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const setCookie = r.headers.get('set-cookie');
-  if (setCookie && /hq_sid=/.test(setCookie)) cookie = setCookie.split(';')[0];
+  if (setCookie && /hq_session=/.test(setCookie)) cookie = setCookie.split(';')[0];
   const data = await r.json().catch(() => ({}));
   return { status: r.status, data };
 }
@@ -166,7 +166,7 @@ test('AI Company HQ integration (real PostgreSQL + fixture provider)', async (t)
   assert.ok(r.status === 401 || r.data.ok === false, 'wrong code must fail');
   r = await api('POST', '/api/auth/login', { code: OWNER_CODE });
   assert.equal(r.data.ok, true);
-  assert.ok(cookie.startsWith('hq_sid='), 'session cookie set');
+  assert.ok(cookie.startsWith('hq_session='), 'session cookie set');
 
   // ---- roster: exactly 68 employees with department allocation ----
   r = await api('GET', '/api/employees');
