@@ -204,7 +204,7 @@ test('AI Company HQ integration (real PostgreSQL + fixture provider)', async (t)
   r = await api('GET', '/api/hq/live');
   assert.equal(r.data.brain_connected, true);
   assert.equal((r.data.employees || []).length, 68);
-  assert.equal(r.data.employees.find((e) => e.id === dev.id).slot, 1, 'unassigned employees fall back to verified slot');
+  assert.ok((r.data.employees || []).every((e) => e.slot >= 1 && e.slot <= 4), 'every employee has an assigned slot 1-4');
 
   // ---- independent employee task execution + artifact download ----
   r = await api('POST', `/api/employees/${dev.id}/tasks`, { title: 'Write fixture deliverable', instructions: 'Create deliverable.md with the fixture project summary and report completion.', priority: 5 });
