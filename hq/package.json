@@ -16,5 +16,8 @@
     "express": "^4.21.2",
     "pg": "^8.13.1",
     "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^19.0.0-beta.20"
   }
 }
