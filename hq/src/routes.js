@@ -113,6 +113,8 @@ router.get('/auth/status', wrap(async (req, res) => {
 
 router.post('/auth/login', wrap(async (req, res) => {
   const code = req.body && typeof req.body.code === 'string' ? req.body.code : '';
+  const db = await dbStatus();
+  if (!db.connected) return res.status(503).json({ ok: false, error: 'Database is not connected. ' + (db.error || 'Set DATABASE_URL in Settings → Environment variables, or connect Supabase.') });
   const result = await auth.login(req, code);
   runtime.audit('owner', result.ok ? 'auth.login.ok' : 'auth.login.failed', 'session', null, { ip: req.ip }).catch(() => {});
   if (!result.ok) return res.status(result.status || 401).json({ ok: false, error: result.error });
