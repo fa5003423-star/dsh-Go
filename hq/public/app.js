@@ -254,7 +254,16 @@ function cleanupPage() {
   closeModal();
 }
 
-async function renderRoute() {
+// Serialize route transitions: a slow render for an old hash must finish before the
+// next one starts, otherwise stale async continuations overwrite the new view's DOM.
+let routeQueue = Promise.resolve();
+function renderRoute() {
+  const next = routeQueue.then(renderRouteNow);
+  routeQueue = next.catch(() => {});
+  return next;
+}
+
+async function renderRouteNow() {
   if (!state.boot) return;
   cleanupPage();
   const r = parseHash();
@@ -381,6 +390,10 @@ async function renderHQ(view) {
     scene = mod.createHQScene(host, { onSelect: (id) => showHqSelection(id) });
   } catch (e) {
     host.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">3D rendering is not supported on this device: ${esc(e.message || 'WebGL error')}</div>`;
+    return;
+  }
+  if (!scene) {
+    host.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">3D rendering is not supported on this device (WebGL unavailable).</div>`;
     return;
   }
   state.hq = { scene, live: null };
@@ -1382,7 +1395,9 @@ async function boot() {
       return;
     }
     renderShell();
-    if (!location.hash) location.hash = '#/dashboard';
+    // replaceState (not location.hash) avoids firing an extra onhashchange render
+    // while boot() also calls renderRoute() directly.
+    if (!location.hash) history.replaceState(null, '', '#/dashboard');
     await renderRoute();
   } catch (e) {
     app.innerHTML = `<div class="login-wrap"><div class="login-card"><div class="notice bad">${esc(e.message || 'Failed to start')}</div></div></div>`;
