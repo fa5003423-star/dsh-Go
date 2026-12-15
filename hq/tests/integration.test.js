@@ -205,6 +205,18 @@ test('AI Company HQ integration (real PostgreSQL + fixture provider)', async (t)
   assert.equal(r.data.brain_connected, true);
   assert.equal((r.data.employees || []).length, 68);
   assert.ok((r.data.employees || []).every((e) => e.slot >= 1 && e.slot <= 4), 'every employee has an assigned slot 1-4');
+  // employees are spread across different slots: configure slots 2-4 with distinct models so each employee uses its own slot connection.
+  for (const s of [2, 3, 4]) {
+    r = await api('PUT', `/api/slots/${s}`, { provider: 'openai_compatible', base_url: `http://127.0.0.1:${fixture.port}/v1`, model: `fixture-model-${s}`, enabled: true });
+    assert.equal(r.data.ok, true, `slot ${s} update`);
+    r = await api('POST', `/api/slots/${s}/key`, { api_key: `fixture-key-${s}-12345678` });
+    assert.equal(r.data.ok, true, `slot ${s} key`);
+    r = await api('POST', `/api/slots/${s}/test`, {});
+    assert.equal(r.data.ok, true, `slot ${s} connection test passes`);
+  }
+  r = await api('GET', '/api/slots');
+  assert.ok((r.data.slots || []).every((s) => s.verified && s.key_configured), 'all four slots verified with saved keys');
+  assert.ok(new Set((r.data.slots || []).map((s) => s.model)).size >= 2, 'slots can hold different models');
 
   // ---- independent employee task execution + artifact download ----
   r = await api('POST', `/api/employees/${dev.id}/tasks`, { title: 'Write fixture deliverable', instructions: 'Create deliverable.md with the fixture project summary and report completion.', priority: 5 });
