@@ -280,6 +280,7 @@ async function renderRoute() {
     }
   } catch (e) {
     if (e && e.status === 401) return;
+    console.error(`[route:${r.name}]`, e && e.stack ? e.stack : e);
     view.innerHTML = `<div class="notice bad">${esc(e && e.message ? e.message : 'Something went wrong.')}</div><a class="btn" href="#/dashboard">Back to dashboard</a>`;
   }
 }
