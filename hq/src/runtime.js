@@ -230,8 +230,7 @@ async function failTask(task, employee, code, message, retryable) {
 }
 
 async function runTask(taskId) {
-  if (activeTasks.has(taskId)) return;
-  activeTasks.add(taskId);
+  // activeTasks membership is owned by tick(), which registers the id before scheduling runTask.
   try {
     const claim = await query(
       `UPDATE tasks SET status='running', attempts=attempts+1, started_at=COALESCE(started_at, now()), updated_at=now()
