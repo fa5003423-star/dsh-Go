@@ -100,7 +100,7 @@ async function liveState() {
 }
 
 // ---------- public (no auth) ----------
-router.get('/auth/status', wrap(async (req, res) => {
+router.get('/api/auth/status', wrap(async (req, res) => {
   const session = await auth.getSession(req).catch(() => null);
   res.json({
     ok: true,
@@ -111,7 +111,7 @@ router.get('/auth/status', wrap(async (req, res) => {
   });
 }));
 
-router.post('/auth/login', wrap(async (req, res) => {
+router.post('/api/auth/login', wrap(async (req, res) => {
   const code = req.body && typeof req.body.code === 'string' ? req.body.code : '';
   const db = await dbStatus();
   if (!db.connected) return res.status(503).json({ ok: false, error: 'Database is not connected. ' + (db.error || 'Set DATABASE_URL in Settings → Environment variables, or connect Supabase.') });
@@ -122,7 +122,7 @@ router.post('/auth/login', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-router.post('/auth/logout', wrap(async (req, res) => {
+router.post('/api/auth/logout', wrap(async (req, res) => {
   await auth.destroySession(req);
   auth.clearSessionCookie(req, res);
   res.json({ ok: true });
