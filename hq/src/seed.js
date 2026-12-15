@@ -3,6 +3,8 @@
 // Departments: Development 15, Design 10, Video & Presentations 8, Research 8, Marketing 8,
 // Sales & Support 7, Quality Assurance 6, Operations & Automation 5, Management 1.
 
+const { getPool } = require('./db');
+
 const DEPT_TOOLS = {
   Management: ['write_file', 'read_file', 'fetch_url', 'request_assistance', 'create_meeting'],
   Development: ['write_file', 'read_file', 'fetch_url', 'request_assistance', 'run_code_check'],
@@ -140,7 +142,9 @@ function roster() {
   }));
 }
 
-async function seedEmployees(pool) {
+async function seedEmployees() {
+  const pool = getPool();
+  if (!pool) return { total: roster().length, inserted: 0, skipped: 'no database' };
   const list = roster();
   let inserted = 0;
   for (const e of list) {

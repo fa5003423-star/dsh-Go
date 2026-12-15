@@ -234,7 +234,7 @@ api.patch('/employees/:id', wrap(async (req, res) => {
     updates.push(`slot=$${params.length}`);
   }
   if (b.tools !== undefined) {
-    const allowed = ['write_file', 'read_file', 'list_files', 'fetch_url', 'web_search', 'render_video', 'check_artifact', 'request_assistance'];
+    const allowed = ['write_file', 'read_file', 'fetch_url', 'web_search', 'render_video', 'run_artifact_check', 'run_code_check', 'request_assistance', 'create_meeting'];
     if (!Array.isArray(b.tools)) return bad(res, 400, 'tools must be an array.');
     const tools = b.tools.filter((t) => allowed.includes(t));
     params.push(JSON.stringify(tools));
