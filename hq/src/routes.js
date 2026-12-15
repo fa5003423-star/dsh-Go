@@ -56,7 +56,7 @@ async function liveState() {
     ),
     query(
       `SELECT DISTINCT ON (t.employee_id) t.id, t.employee_id, t.title, t.status, t.kind, t.project_id, t.created_at,
-              p.org_id AS assist_target
+              p.employee_id AS assist_target
        FROM tasks t
        LEFT JOIN tasks pt ON pt.id = t.parent_task_id
        LEFT JOIN tasks p ON p.id = pt.id
