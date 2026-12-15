@@ -90,7 +90,7 @@ function pill(text, tone) {
 const ROOM_LABELS = { meeting_a: 'Meeting Room A', meeting_b: 'Meeting Room B', meeting_c: 'Meeting Room C', manager_office: "Manager's Office", founder_office: "Founder's Office" };
 const roomLabel = (r) => ROOM_LABELS[r] || r;
 
-const ALL_TOOLS = ['write_file', 'read_file', 'list_files', 'fetch_url', 'web_search', 'run_code_check', 'check_artifact', 'render_video', 'render_document', 'request_assistance', 'create_meeting'];
+const ALL_TOOLS = ['write_file', 'read_file', 'fetch_url', 'web_search', 'render_video', 'run_artifact_check', 'run_code_check', 'request_assistance', 'create_meeting'];
 
 function clearTimers() { for (const t of state.timers) clearInterval(t); state.timers = []; }
 function every(ms, fn) { state.timers.push(setInterval(() => { fn().catch(() => {}); }, ms)); }
@@ -472,7 +472,7 @@ async function renderDirectory(view) {
           ${e.is_manager ? '<span class="badge dark">AI Manager</span>' : ''}
           <span class="badge">Slot ${e.slot}</span>
         </div>
-        <div class="small muted" style="margin-top:8px">${e.active_tasks || 0} active · ${e.done_tasks || 0} done · ${e.failed_tasks || 0} failed</div>
+        <div class="small muted" style="margin-top:8px">${e.active_tasks || 0} active · ${e.done_tasks || 0} done</div>
       </div>`).join('')}</div>` : `<div class="card"><div class="empty">No employees match this filter.</div></div>`;
     $$('#dirList .card[data-id]').forEach((c) => { c.onclick = () => { location.hash = `#/employees/${c.dataset.id}`; }; });
   }
@@ -674,7 +674,7 @@ async function renderEmployeeWorkspace(view, id, { managerMode = false } = {}) {
     if ($('#tfProj').value) body.project_id = Number($('#tfProj').value);
     try {
       const r = await api(`/api/employees/${encodeURIComponent(e.id)}/tasks`, { method: 'POST', body });
-      toast(`Task #${r.task ? r.task.id : ''} queued for ${e.name}`);
+      toast(`Task #${r.task_id || ''} queued for ${e.name}`);
       renderRoute();
     } catch (err2) {
       toast(err2.message, true);
@@ -1003,7 +1003,7 @@ async function renderProjectDetail(view, id) {
             <td>${t.employee_id && t.employee_name ? `<a href="#/employees/${esc(t.employee_id)}">${esc(t.employee_name)}</a>` : esc(t.employee_id || '')}</td>
             <td><span class="small muted">${esc(t.kind)}</span></td>
             <td>${badge(t.status)}</td>
-            <td>${t.artifacts_count != null ? t.artifacts_count : '—'}</td>
+            <td>${t.artifact_count != null ? t.artifact_count : '—'}</td>
           </tr>`).join('')}</tbody></table></div>` : `<div class="empty">No tasks yet. ${p.status === 'intake' ? 'The Manager is picking up this brief.' : 'Use Re-plan to ask the Manager to design the task breakdown.'}</div>`}
     </div>
 
