@@ -1,0 +1,20 @@
+{
+  "name": "ai-company-hq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Company HQ — private AI company with 68 independent AI employees, a central Brain, a real 3D headquarters, four model slots and a durable PostgreSQL backend.",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "three": "^0.170.0"
+  }
+}
