@@ -218,7 +218,7 @@ test('AI Company HQ integration (real PostgreSQL + fixture provider)', async (t)
     if (task && ['done', 'failed', 'cancelled'].includes(task.status)) break;
     await new Promise((res2) => setTimeout(res2, 250));
   }
-  assert.equal(task && task.status, 'done', `task finished with tool loop (log tail: ${serverLog.slice(-600)})`);
+  assert.equal(task && task.status, 'done', `task did not finish: status=${task && task.status} error=${task && task.error} code=${task && task.error_code} attempts=${task && task.attempts} logs=${JSON.stringify((r.data.logs || []).slice(-4))} fixture_requests=${fixtureState.requests.length}`);
   assert.equal((r.data.logs || []).length > 0, true, 'task work log persisted');
   const arts = r.data.artifacts || [];
   assert.ok(arts.length >= 1, 'artifact produced');
