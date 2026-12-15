@@ -186,9 +186,9 @@ test('AI Company HQ integration (real PostgreSQL + fixture provider)', async (t)
   // ---- four model slots; configure slot 1 with fixture provider ----
   r = await api('GET', '/api/slots');
   assert.equal((r.data.slots || []).length, 4);
-  r = await api('PATCH', '/api/slots/1', { provider: 'openai_compatible', base_url: `http://127.0.0.1:${fixture.port}/v1`, model: 'fixture-model', enabled: true });
+  r = await api('PUT', '/api/slots/1', { provider: 'openai_compatible', base_url: `http://127.0.0.1:${fixture.port}/v1`, model: 'fixture-model', enabled: true });
   assert.equal(r.data.ok, true);
-  r = await api('POST', '/api/slots/1/key', { key: 'fixture-key-12345678' });
+  r = await api('POST', '/api/slots/1/key', { api_key: 'fixture-key-12345678' });
   assert.equal(r.data.ok, true);
   assert.ok(!JSON.stringify(r.data).includes('fixture-key-12345678'), 'key never returned to client');
   // untested slot must not be usable
